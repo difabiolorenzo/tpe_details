@@ -1,0 +1,13 @@
+{
+    "name": "Répartition des ventes",
+    "short_name": "Répartition",
+    "lang": "fr",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#2a3336",
+    "theme_color": "#2a3336",
+    "icons": [
+        { "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    ]
+}

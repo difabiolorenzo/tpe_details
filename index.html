@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#2a3336">
+        <title>Répartition des ventes</title>
+        <link rel="icon" href="icone.svg" type="image/svg+xml">
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="stylesheet" href="style.css">
+        <script src="app.js" defer></script>
+    </head>
+
+    <body>
+        <header class="entete">
+            <h1 id="titre-evenement">Vente</h1>
+            <button id="installer" class="pastille installer" type="button" hidden>⬇ Installer</button>
+            <button id="etat-sauvegarde" class="pastille" type="button"></button>
+        </header>
+
+        <main>
+            <!-- Saisie : pavé à gauche, répartition à droite -->
+            <section id="page-saisie" class="page page-saisie">
+                <div class="saisie">
+                    <div class="petit">1. Pour qui ?</div>
+                    <div id="beneficiaires" class="grille-beneficiaires"></div>
+
+                    <div class="ecran">
+                        <div id="ecran-cible" class="ecran-cible">Choisir un bénéficiaire</div>
+                        <div id="ecran-montant" class="ecran-montant">0,00 €</div>
+                    </div>
+
+                    <div id="moyens" class="segment" role="group" aria-label="Moyen de paiement"></div>
+
+                    <div class="pave" aria-label="Pavé numérique">
+                        <button class="bouton touche" data-touche="7">7</button>
+                        <button class="bouton touche" data-touche="8">8</button>
+                        <button class="bouton touche" data-touche="9">9</button>
+                        <button class="bouton gris" data-touche="effacer" aria-label="Effacer le dernier chiffre">⌫</button>
+                        <button class="bouton touche" data-touche="4">4</button>
+                        <button class="bouton touche" data-touche="5">5</button>
+                        <button class="bouton touche" data-touche="6">6</button>
+                        <button class="bouton gris" data-touche="vider">C</button>
+                        <button class="bouton touche" data-touche="1">1</button>
+                        <button class="bouton touche" data-touche="2">2</button>
+                        <button class="bouton touche" data-touche="3">3</button>
+                        <button id="valider" class="bouton vert valider" data-touche="valider">Valider</button>
+                        <button class="bouton touche large-2" data-touche="0">0</button>
+                        <button class="bouton touche" data-touche="00">00</button>
+                    </div>
+                </div>
+
+                <aside class="repartition" aria-label="Répartition">
+                    <div class="repartition-entete">
+                        <div class="petit">Total encaissé</div>
+                        <div id="total" class="total">0,00 €</div>
+                        <div id="total-moyens" class="total-moyens"></div>
+                    </div>
+                    <ul id="liste-repartition" class="liste-repartition"></ul>
+                    <div class="petit titre-dernieres">Dernières ventes</div>
+                    <div id="somme-cochees" class="somme-cochees" role="status">
+                        <span id="somme-nombre" class="somme-nombre"></span>
+                        <strong id="somme-total" class="somme-total"></strong>
+                        <button id="somme-vider" type="button">Décocher</button>
+                    </div>
+                    <ul id="dernieres-ventes" class="liste-ventes"></ul>
+                </aside>
+            </section>
+
+            <!-- Journal complet -->
+            <section id="page-journal" class="page page-simple" hidden>
+                <div class="barre-filtre">
+                    <label class="petit" for="filtre">Filtrer</label>
+                    <select id="filtre" class="champ"></select>
+                </div>
+                <label class="case"><input id="voir-supprimees" type="checkbox"> <span id="libelle-supprimees">Afficher les ventes supprimées</span></label>
+                <div id="journal"></div>
+            </section>
+
+            <!-- Réglages -->
+            <section id="page-reglages" class="page page-simple" hidden>
+                <div class="carte">
+                    <h2>Vente</h2>
+                    <label class="petit" for="nom-evenement">Nom de la vente</label>
+                    <input id="nom-evenement" class="champ" type="text" maxlength="60" autocomplete="off">
+                </div>
+
+                <div class="carte">
+                    <h2>Bénéficiaires</h2>
+                    <form id="form-beneficiaire" class="ligne-formulaire">
+                        <input id="nouveau-beneficiaire" class="champ" type="text" maxlength="40" placeholder="Stand, personne, association…" autocomplete="off">
+                        <button class="bouton vert" type="submit">Ajouter</button>
+                    </form>
+                    <ul id="liste-beneficiaires" class="liste-reglages"></ul>
+                </div>
+
+                <div class="carte">
+                    <h2>Sauvegarde</h2>
+                    <p id="info-stockage" class="texte-doux"></p>
+
+                    <h3 class="sous-titre">1. Sauvegarde automatique (recommandé)</h3>
+                    <p id="auto-aide" class="aide"></p>
+                    <div class="grille-2">
+                        <button id="auto-choisir" class="bouton vert">Choisir le fichier</button>
+                        <button id="auto-reactiver" class="bouton vert" hidden>Réactiver</button>
+                        <button id="auto-arreter" class="bouton sombre" hidden>Arrêter</button>
+                    </div>
+
+                    <h3 class="sous-titre">2. Télécharger une sauvegarde</h3>
+                    <p class="aide">Télécharge à la demande un fichier <strong>.json</strong> avec toutes les ventes, par exemple pour l'envoyer ou le garder sur un autre appareil.</p>
+                    <div class="grille-2">
+                        <button id="exporter-json" class="bouton bleu">Télécharger la sauvegarde</button>
+                        <button id="partager-json" class="bouton bleu" hidden>Envoyer la sauvegarde</button>
+                    </div>
+
+                    <h3 class="sous-titre">3. Restaurer ou importer</h3>
+                    <p class="aide"><strong>Restaurer</strong> remplace toutes les ventes actuelles par celles d'une sauvegarde .json. <strong>Importer</strong> ajoute à vos ventes actuelles celles d'un fichier .json ou .csv (le détail exporté), sans doublons.</p>
+                    <div class="grille-2">
+                        <button id="restaurer-json" class="bouton sombre">Restaurer (remplace tout)</button>
+                        <button id="importer-ventes" class="bouton sombre">Importer des ventes (ajoute)</button>
+                    </div>
+                    <button id="restaurer-corbeille" class="bouton sombre" hidden>Récupérer la vente effacée</button>
+
+                    <h3 class="sous-titre">4. Exporter pour Excel</h3>
+                    <p class="aide">Fichiers .csv à ouvrir dans Excel. Ils servent à la comptabilité, pas à restaurer les données.</p>
+                    <div class="grille-2">
+                        <button id="exporter-csv" class="bouton sombre">Détail de toutes les ventes (.csv)</button>
+                        <button id="exporter-recap" class="bouton sombre">Total par bénéficiaire (.csv)</button>
+                    </div>
+
+                    <input id="fichier-restaurer" type="file" accept=".json,application/json" hidden>
+                    <input id="fichier-importer" type="file" accept=".json,.csv,text/csv,application/json" hidden>
+                </div>
+
+                <div class="carte">
+                    <h2>Aide</h2>
+                    <p class="aide">Le guide de démarrage rappelle à quoi sert l'application et comment sauvegarder.</p>
+                    <button id="revoir-guide" class="bouton sombre">Revoir le guide de démarrage</button>
+                    <button id="installer-reglages" class="bouton vert" hidden>Installer l'application</button>
+                </div>
+
+                <div class="carte danger">
+                    <h2>Zone dangereuse</h2>
+                    <p class="texte-doux">Efface toutes les ventes. Les bénéficiaires sont conservés. Une sauvegarde .json est téléchargée juste avant.</p>
+                    <button id="reinitialiser" class="bouton rouge">Réinitialiser les ventes…</button>
+                </div>
+            </section>
+        </main>
+
+        <nav class="barre-onglets" aria-label="Navigation">
+            <button class="onglet actif" data-page="saisie"><span class="onglet-icone" aria-hidden="true">⌨</span><span>Saisie</span></button>
+            <button class="onglet" data-page="journal"><span class="onglet-icone" aria-hidden="true">☰</span><span>Journal</span></button>
+            <button class="onglet" data-page="reglages"><span class="onglet-icone" aria-hidden="true">⚙</span><span>Réglages</span></button>
+        </nav>
+
+        <!-- Détail des ventes d'un bénéficiaire -->
+        <dialog id="dialog-detail" class="dialog dialog-detail">
+            <div class="dialog-entete">
+                <h2 id="detail-nom"></h2>
+                <form method="dialog"><button class="fermer" aria-label="Fermer">✕</button></form>
+            </div>
+            <div class="dialog-corps">
+                <div id="detail-total" class="total"></div>
+                <div id="detail-resume" class="total-moyens"></div>
+                <ul id="detail-ventes" class="liste-ventes detail-ventes"></ul>
+            </div>
+        </dialog>
+
+        <!-- Modification d'une vente, avec historique -->
+        <dialog id="dialog-modifier" class="dialog dialog-modifier">
+            <div class="dialog-entete">
+                <h2 id="modif-titre">Modifier la vente</h2>
+                <form method="dialog"><button class="fermer" aria-label="Fermer">✕</button></form>
+            </div>
+            <div class="dialog-corps">
+                <div class="ecran">
+                    <div id="modif-date" class="ecran-cible"></div>
+                    <div id="modif-montant" class="ecran-montant"></div>
+                </div>
+                <label class="petit edition" for="modif-beneficiaire">Bénéficiaire</label>
+                <select id="modif-beneficiaire" class="champ edition"></select>
+                <div id="modif-moyens" class="segment edition" role="group" aria-label="Moyen de paiement"></div>
+                <div id="modif-pave" class="pave pave-3 edition" aria-label="Pavé numérique">
+                    <button class="bouton touche" data-touche="7">7</button>
+                    <button class="bouton touche" data-touche="8">8</button>
+                    <button class="bouton touche" data-touche="9">9</button>
+                    <button class="bouton touche" data-touche="4">4</button>
+                    <button class="bouton touche" data-touche="5">5</button>
+                    <button class="bouton touche" data-touche="6">6</button>
+                    <button class="bouton touche" data-touche="1">1</button>
+                    <button class="bouton touche" data-touche="2">2</button>
+                    <button class="bouton touche" data-touche="3">3</button>
+                    <button class="bouton gris" data-touche="vider">C</button>
+                    <button class="bouton touche" data-touche="0">0</button>
+                    <button class="bouton gris" data-touche="effacer" aria-label="Effacer le dernier chiffre">⌫</button>
+                </div>
+                <button id="modif-enregistrer" class="bouton vert enregistrer edition">Enregistrer la modification</button>
+                <button id="modif-restaurer" class="bouton vert enregistrer" hidden>Restaurer la vente</button>
+                <div id="modif-titre-historique" class="petit titre-historique">Historique des modifications</div>
+                <ul id="modif-historique" class="historique"></ul>
+            </div>
+        </dialog>
+
+        <!-- Premier lancement : guide -->
+        <dialog id="dialog-bienvenue" class="dialog dialog-guide">
+            <div class="dialog-entete">
+                <h2>Bienvenue dans Répartition des ventes</h2>
+            </div>
+            <div class="dialog-corps guide">
+                <h3>À quoi sert l'application ?</h3>
+                <p>Vous encaissez les montants pendant la vente, et l'application note à qui revient chaque montant (stand, personne, association…). Le total et la répartition s'affichent en direct.</p>
+
+                <h3>Comment saisir une vente</h3>
+                <ol>
+                    <li>Touchez le <em>bénéficiaire</em> (le bouton coloré).</li>
+                    <li>Choisissez le <em>moyen de paiement</em> : CB, Espèces ou Autre.</li>
+                    <li>Tapez le montant sur le pavé. Par exemple <em>1250</em> donne 12,50 €. ⌫ efface un chiffre, C tout effacer.</li>
+                    <li>Touchez <em>Valider</em>. Un bouton Annuler reste visible quelques secondes.</li>
+                </ol>
+                <p><strong>Un client, plusieurs stands, un seul paiement :</strong> saisissez une vente par stand, puis cochez-les dans « Dernières ventes ». Le total à encaisser s'affiche en orange.</p>
+                <p>Le bouton ✎ à côté d'une vente permet de la modifier, ✕ de la supprimer. Rien n'est effacé définitivement : la vente reste dans le Journal.</p>
+
+                <h3>Sauvegarder (important)</h3>
+                <p>Chaque vente validée est enregistrée tout de suite sur cet appareil, sans rien faire. Pour avoir aussi une copie en dehors du navigateur, activez une fois la <em>sauvegarde automatique</em> : <em>Réglages, Sauvegarde, Choisir le fichier</em> (Chrome ou Edge sur ordinateur). L'application réécrit alors ce fichier après chaque vente.</p>
+                <p>Sur tablette ou téléphone, installez l'application sur l'écran d'accueil et téléchargez une sauvegarde de temps en temps (clic sur la pastille en haut à droite).</p>
+
+                <h3>Exporter pour Excel</h3>
+                <p>Dans <em>Réglages, Sauvegarde, Exporter pour Excel</em> : le détail de toutes les ventes, ou le total par bénéficiaire, au format .csv.</p>
+
+                <h3>Reprendre des ventes précédentes</h3>
+                <p>Dans <em>Réglages, Sauvegarde</em> : « Restaurer » remplace tout par une sauvegarde .json. « Importer des ventes » ajoute les ventes d'un fichier .json ou .csv, sans créer de doublons.</p>
+
+                <form method="dialog"><button class="bouton vert">J'ai compris, commencer</button></form>
+            </div>
+        </dialog>
+
+        <!-- Installation sur iPhone / iPad : pas d'installation automatique possible -->
+        <dialog id="dialog-install-ios" class="dialog">
+            <div class="dialog-entete">
+                <h2>Installer l'application</h2>
+                <form method="dialog"><button class="fermer" aria-label="Fermer">✕</button></form>
+            </div>
+            <div class="dialog-corps guide">
+                <p>Sur iPhone et iPad, l'installation se fait depuis Safari :</p>
+                <ol>
+                    <li>Touchez le bouton <em>Partager</em> (carré avec une flèche vers le haut).</li>
+                    <li>Choisissez <em>Sur l'écran d'accueil</em>.</li>
+                    <li>Touchez <em>Ajouter</em>.</li>
+                </ol>
+                <p>L'application s'ouvre ensuite depuis son icône, fonctionne sans réseau, et ses données sont mieux protégées.</p>
+                <form method="dialog"><button class="bouton vert">Compris</button></form>
+            </div>
+        </dialog>
+
+        <!-- Confirmation simple -->
+        <dialog id="dialog-confirmer" class="dialog">
+            <form method="dialog">
+                <div class="dialog-entete"><h2 id="confirmer-titre"></h2></div>
+                <div class="dialog-corps">
+                    <p id="confirmer-texte"></p>
+                    <div class="grille-2">
+                        <button class="bouton gris" value="non">Annuler</button>
+                        <button id="confirmer-oui" class="bouton rouge" value="oui">Confirmer</button>
+                    </div>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- Réinitialisation : saisie d'un texte de contrôle -->
+        <dialog id="dialog-reinitialiser" class="dialog">
+            <form id="form-reinitialiser" method="dialog">
+                <div class="dialog-entete"><h2>Réinitialiser les ventes</h2></div>
+                <div class="dialog-corps">
+                    <p>Cela efface <strong id="reinit-nombre"></strong> pour un total de <strong id="reinit-total"></strong>. Une sauvegarde .json sera téléchargée avant l'effacement.</p>
+                    <label for="reinit-saisie">Pour confirmer, tapez <strong id="reinit-phrase" class="phrase"></strong></label>
+                    <input id="reinit-saisie" class="champ" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <div class="grille-2">
+                        <button class="bouton gris" value="non" formnovalidate>Annuler</button>
+                        <button id="reinit-oui" class="bouton rouge" value="oui" disabled>Effacer les ventes</button>
+                    </div>
+                </div>
+            </form>
+        </dialog>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"><span id="toast-texte"></span><button id="toast-action" type="button" hidden></button></div>
+    </body>
+</html>
