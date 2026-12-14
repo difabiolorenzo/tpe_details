@@ -3,8 +3,9 @@
 /* Service worker : garde les fichiers de l'application en cache pour fonctionner sans réseau.
    Changer VERSION à chaque modification des fichiers pour forcer la mise à jour. */
 
-const VERSION = "repartition-9";
-const FICHIERS = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icone.svg"];
+const VERSION = "repartition-10";
+const FICHIERS = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icone.svg",
+    "icones/icone-192.png", "icones/icone-512.png", "icones/icone-maskable-512.png", "icones/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
     e.waitUntil(caches.open(VERSION).then(cache => cache.addAll(FICHIERS)).then(() => self.skipWaiting()));

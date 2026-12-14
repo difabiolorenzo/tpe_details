@@ -14,7 +14,7 @@ L'application est composée de fichiers statiques :
 - `style.css` : mise en forme
 - `app.js` : toute la logique (saisie, calculs, sauvegarde, export)
 - `sw.js` : service worker (cache hors ligne)
-- `manifest.webmanifest` et `icone.svg` : installation sur l'écran d'accueil
+- `manifest.webmanifest`, `icone.svg` et `icones/` (PNG 192/512, maskable, Apple) : installation sur l'écran d'accueil
 
 Il faut la servir par HTTP ou HTTPS (le service worker ne fonctionne pas en ouvrant directement le fichier `index.html`). Par exemple, depuis le dossier du projet :
 
